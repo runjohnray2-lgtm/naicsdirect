@@ -23,6 +23,7 @@ model User {
   notificationPreference NotificationPreference?
   customCategories       CustomCategory[]
   notificationDeliveries NotificationDelivery[]
+  usageEvents            UsageEvent[]
   companyProfile         CompanyProfile?
 }
 
@@ -292,4 +293,20 @@ model NotificationDelivery {
 
   @@unique([userId, bidId, kind, channel, triggerKey])
   @@index([userId, sentAt])
+}
+
+
+model UsageEvent {
+  id        String   @id @default(cuid())
+  event     String
+  path      String?
+  visitorId String
+  userId    String?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([event, createdAt])
+  @@index([userId, createdAt])
+  @@index([visitorId, createdAt])
+  @@index([createdAt])
 }
