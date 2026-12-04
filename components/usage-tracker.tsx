@@ -16,19 +16,24 @@ function visitorId() {
   return value
 }
 
+export function trackUsage(event: "page_view" | "bid_view", path: string) {
+  if (typeof window === "undefined") return
+  try {
+    fetch("/api/usage", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event, path, visitorId: visitorId() }),
+      keepalive: true,
+    }).catch(() => {})
+  } catch {}
+}
+
 export function UsageTracker() {
   const pathname = usePathname()
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin")) return
-    try {
-      fetch("/api/usage", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ event: "page_view", path: pathname, visitorId: visitorId() }),
-        keepalive: true,
-      }).catch(() => {})
-    } catch {}
+    trackUsage("page_view", pathname)
   }, [pathname])
 
   return null
