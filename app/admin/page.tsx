@@ -67,6 +67,33 @@ export default async function AdminPage() {
     prisma.notificationDelivery.count(),
   ])
 
+  const now = new Date()
+  const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
+
+  const [usage30d, signups7d, signups30d, trialsStarted7d, trialsStarted30d] = await Promise.all([
+    prisma.usageEvent.findMany({
+      where: { createdAt: { gte: thirtyDaysAgo } },
+      select: { event: true, visitorId: true, userId: true, createdAt: true },
+    }),
+    prisma.user.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
+    prisma.user.count({ where: { createdAt: { gte: thirtyDaysAgo } } }),
+    prisma.subscription.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
+    prisma.subscription.count({ where: { createdAt: { gte: thirtyDaysAgo } } }),
+  ])
+
+  const usage7d = usage30d.filter((event) => event.createdAt >= sevenDaysAgo)
+  const visitors7d = new Set(usage7d.map((event) => event.visitorId)).size
+  const visitors30d = new Set(usage30d.map((event) => event.visitorId)).size
+  const activeUsers7d = new Set(usage7d.map((event) => event.userId).filter(Boolean)).size
+  const activeUsers30d = new Set(usage30d.map((event) => event.userId).filter(Boolean)).size
+  const pageViews7d = usage7d.filter((event) => event.event === "page_view").length
+  const pageViews30d = usage30d.filter((event) => event.event === "page_view").length
+  const bidViews7d = usage7d.filter((event) => event.event === "bid_view").length
+  const bidViews30d = usage30d.filter((event) => event.event === "bid_view").length
+  const signupConversion7d = visitors7d ? (signups7d / visitors7d) * 100 : 0
+  const signupConversion30d = visitors30d ? (signups30d / visitors30d) * 100 : 0
+
   const subscriptions = users.map((user) => user.subscription).filter(Boolean)
   const activeSubscriptions = subscriptions.filter(
     (subscription) => subscription?.status === "active" || subscription?.status === "trialing"
@@ -102,6 +129,34 @@ export default async function AdminPage() {
           <Stat label="Monthly recurring revenue" value={money(mrr)} detail={`${trials} free trials`} />
           <Stat label="Active opportunities" value={String(activeBids)} detail={`${pursuits} customer pursuits`} />
           <Stat label="Account health" value={pastDue ? `${pastDue} past due` : "Good"} detail={`${canceled} canceled · ${alertsSent} alerts sent`} />
+        </section>
+
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Stat label="Visitors — 7 days" value={String(visitors7d)} detail={`${visitors30d} in the last 30 days`} />
+          <Stat label="Active users — 7 days" value={String(activeUsers7d)} detail={`${activeUsers30d} in the last 30 days`} />
+          <Stat label="Page views — 7 days" value={String(pageViews7d)} detail={`${pageViews30d} in the last 30 days`} />
+          <Stat label="Bid views — 7 days" value={String(bidViews7d)} detail={`${bidViews30d} in the last 30 days`} />
+        </section>
+
+        <section className="grid gap-4 lg:grid-cols-3">
+          <AdminCard title="Acquisition — 7 days" items={[
+            ["Visitors", String(visitors7d)],
+            ["Signups", String(signups7d)],
+            ["Signup conversion", `${signupConversion7d.toFixed(1)}%`],
+            ["Trials started", String(trialsStarted7d)],
+          ]} />
+          <AdminCard title="Acquisition — 30 days" items={[
+            ["Visitors", String(visitors30d)],
+            ["Signups", String(signups30d)],
+            ["Signup conversion", `${signupConversion30d.toFixed(1)}%`],
+            ["Trials started", String(trialsStarted30d)],
+          ]} />
+          <AdminCard title="Product usage" items={[
+            ["Active users (7d)", String(activeUsers7d)],
+            ["Active users (30d)", String(activeUsers30d)],
+            ["Bid views (7d)", String(bidViews7d)],
+            ["Pursuits total", String(pursuits)],
+          ]} />
         </section>
 
         <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">

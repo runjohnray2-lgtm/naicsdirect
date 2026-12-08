@@ -19,7 +19,7 @@ import {
   Loader2,
   Check,
 } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils"\nimport { trackUsage } from "@/components/usage-tracker"
 import { differenceInDays, parseISO } from "date-fns"
 
 interface BidCardProps {
@@ -237,7 +237,7 @@ export function BidCard({ bid, locked = false, actionsLocked = false }: BidCardP
                   ) : (
                     <Button size="sm" className="h-7 text-xs bg-indigo-600 hover:bg-indigo-500" asChild><Link href="/auth/signin">Sign in to Watch or Pursue</Link></Button>
                   )}
-                  <Button size="sm" variant="ghost" className="h-7 text-xs text-slate-500 hover:text-indigo-300 ml-auto gap-1.5" onClick={() => window.open(samUrl, "_blank")}>
+                  <Button size="sm" variant="ghost" className="h-7 text-xs text-slate-500 hover:text-indigo-300 ml-auto gap-1.5" onClick={() => { trackUsage("bid_view", `/bid/${bid.id}`); window.open(samUrl, "_blank") }}>
                     SAM.gov <ExternalLink className="w-3 h-3" />
                   </Button>
                 </div>

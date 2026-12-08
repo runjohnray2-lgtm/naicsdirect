@@ -3,7 +3,7 @@ import { Inter } from "next/font/google"
 import Script from "next/script"
 import "./globals.css"
 import { Analytics } from "@vercel/analytics/next"
-import { Providers } from "@/components/session-provider"
+import { Providers } from "@/components/session-provider"\nimport { UsageTracker } from "@/components/usage-tracker"
 
 const inter = Inter({ subsets: ["latin"] })
 
