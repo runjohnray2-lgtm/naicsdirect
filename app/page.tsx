@@ -36,36 +36,23 @@ function timeAgo(iso: string | null) {
 }
 
 const WORKFLOW = [
-  {
-    icon: Search,
-    title: "Find the right bid",
-    desc: "Filter real SAM.gov opportunities by the work and products you actually pursue instead of digging through thousands of irrelevant notices.",
-  },
-  {
-    icon: Bell,
-    title: "Know what changed",
-    desc: "Track deadlines, amendments, pursuit status, and urgency so an opportunity does not quietly die while you are waiting on suppliers or subcontractors.",
-  },
-  {
-    icon: ShoppingCart,
-    title: "Source the job",
-    desc: "Move promising opportunities into a pursuit workspace, research suppliers and subcontractors, and keep pricing work tied to the actual bid.",
-  },
-  {
-    icon: FileText,
-    title: "Build the quote",
-    desc: "Use your federal contractor profile, internal pricing, historical award context, and customer-safe quote tools to move toward submission.",
-  },
+ { icon: Search, title: "Find Government Contracts", desc: "Find federal bids that match your business.", preview: "Search by industry and review agencies and deadlines." },
+ { icon: FileText, title: "See Past Contract Awards", desc: "Research what the government awarded before.", preview: "Use award history to inform your pricing and bid decisions." },
+ { icon: ShoppingCart, title: "Find Suppliers", desc: "Research suppliers and subcontractors.", preview: "Keep supplier contacts and sourcing notes with each bid." },
+ { icon: Zap, title: "Calculate Costs & Profit", desc: "Estimate expenses and your target margin.", preview: "Account for supplier costs, freight, labor and other expenses." },
+ { icon: FileText, title: "Build Quotes", desc: "Prepare quotes with your company details.", preview: "Create quote drafts with scope, price, delivery terms and validity." },
+ { icon: Bell, title: "Manage Your Bids", desc: "Track your bids, next steps and deadlines.", preview: "Save opportunities, track changes and organize your work." },
 ]
 
 export default function LandingPage() {
   const [stats, setStats] = useState<PublicStats | null>(null)
+  const [statsFailed, setStatsFailed] = useState(false)
 
   useEffect(() => {
     fetch("/api/public-stats")
-      .then((response) => response.json())
+      .then((response) => { if (!response.ok) throw new Error("Preview unavailable"); return response.json() })
       .then(setStats)
-      .catch(() => {})
+      .catch(() => setStatsFailed(true))
   }, [])
 
   return (
@@ -94,10 +81,10 @@ export default function LandingPage() {
           <div className="absolute inset-0 bg-gradient-to-br from-indigo-950/40 via-slate-950 to-slate-950" />
           <div className="relative mx-auto max-w-6xl px-4 py-20 text-center sm:px-6 md:py-28">
             <h1 className="mx-auto max-w-4xl text-4xl font-bold leading-tight sm:text-5xl md:text-6xl">
-              Find the bid. Source the job. Build the quote. <span className="text-indigo-400">Do not miss the deadline.</span>
+              Find contracts. Find suppliers. <span className="text-indigo-400">Build quotes.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-slate-400 sm:text-xl">
-              NAICS Direct gives small contractors one practical workflow for finding relevant federal opportunities, tracking pursuits, researching prior awards, sourcing suppliers and subcontractors, and preparing quotes.
+              Find, research and prepare federal bids in one workspace.
             </p>
 
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -105,7 +92,7 @@ export default function LandingPage() {
                 <Link href="/pricing">Start 7-Day Free Trial <ArrowRight className="ml-2 h-4 w-4" /></Link>
               </Button>
               <Button size="lg" variant="outline" className="border-slate-700 bg-slate-900 text-white hover:bg-slate-800" asChild>
-                <Link href="/dashboard">See the Product</Link>
+                <a href="#workflow">See What You Can Do</a>
               </Button>
             </div>
 
@@ -116,25 +103,25 @@ export default function LandingPage() {
             </div>
 
             <div className="mx-auto mt-10 inline-flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-full border border-slate-800 bg-slate-900/80 px-5 py-3 text-sm">
-              <span className="flex items-center gap-2 font-semibold"><Radio className="h-3.5 w-3.5 animate-pulse text-emerald-400" />{stats ? stats.totalActiveBids.toLocaleString() : "…"} open opportunities</span>
+              <span className="flex items-center gap-2 font-semibold"><Radio className="h-3.5 w-3.5 animate-pulse text-emerald-400" />{stats ? stats.totalActiveBids.toLocaleString() : statsFailed ? "—" : "…"} open opportunities</span>
               <span className="text-slate-500">{PUBLIC_NICHES.length} built-in categories + custom categories</span>
-              <span className="text-slate-500">synced {stats ? timeAgo(stats.lastSyncedAt) : "…"}</span>
+              <span className="text-slate-500">synced {stats?.lastSyncedAt ? timeAgo(stats.lastSyncedAt) : "unavailable"}</span>
             </div>
           </div>
         </section>
 
         <section id="workflow" className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
           <div className="mx-auto max-w-3xl text-center">
-            <h2 className="text-3xl font-bold">Built around the work between finding a bid and submitting it</h2>
-            <p className="mt-4 text-slate-400">The value is not another giant bid list. It is having enough time and context to decide, source, price, and act.</p>
+            <h2 className="text-3xl font-bold">Your government contracting toolkit</h2>
+            <p className="mt-4 text-slate-400">Explore the tools before you subscribe.</p>
           </div>
-          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {WORKFLOW.map(({ icon: Icon, title, desc }) => (
+          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {WORKFLOW.map(({ icon: Icon, title, desc, preview }) => (
               <Card key={title} className="border-slate-800 bg-slate-900/70">
                 <CardContent className="p-6">
                   <span className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500/15"><Icon className="h-5 w-5 text-indigo-400" /></span>
                   <h3 className="font-semibold text-white">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-400">{desc}</p>
+                  <p className="mt-2 text-sm leading-6 text-slate-400">{desc}</p><details className="mt-4 text-sm"><summary className="cursor-pointer font-medium text-indigo-300">See how it works</summary><p className="mt-2 leading-6 text-slate-300">{preview}</p></details>
                 </CardContent>
               </Card>
             ))}
@@ -179,7 +166,7 @@ export default function LandingPage() {
                     </div>
                   </div>
                 )
-              }) : <div className="p-10 text-center text-sm text-slate-500">Loading live opportunities…</div>}
+              }) : <div className="p-10 text-center text-sm text-slate-500">{statsFailed ? "Live preview is temporarily unavailable." : stats ? "No sample opportunities available right now." : "Loading live opportunities…"}</div>}
             </div>
             <div className="mt-5 rounded-lg border border-indigo-500/20 bg-indigo-500/5 px-4 py-3 text-center text-sm text-slate-300">
               <span className="font-medium text-white">More matching opportunities are available.</span> Start the 7-day trial to view full bid details, deadlines, and pursuit tools.
