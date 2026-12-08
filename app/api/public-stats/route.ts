@@ -56,8 +56,8 @@ export async function GET() {
       }),
       prisma.bid.findFirst({
         where: { niche: { not: "radiantz" } },
-        orderBy: { updatedAt: "desc" },
-        select: { updatedAt: true },
+        orderBy: { syncedAt: "desc" },
+        select: { syncedAt: true },
       }),
     ])
 
@@ -86,7 +86,7 @@ export async function GET() {
       urgentSample: urgentPreview,
       lockedSample: lockedPreview,
       hiddenCount: Math.max(total - urgentPreview.length, 0),
-      lastSyncedAt: lastSynced?.updatedAt ?? null,
+      lastSyncedAt: lastSynced?.syncedAt ?? null,
     })
   } catch (error) {
     console.error("public-stats error:", error)
