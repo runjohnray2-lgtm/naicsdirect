@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { auth } from "@/auth"
+import { nichesForSyncGroup, syncBidNiches, SYNC_GROUPS } from "@/lib/sync-bids"
 
 export const maxDuration = 300
 export const dynamic = "force-dynamic"
@@ -13,22 +14,24 @@ function isAdmin(email: string | null | undefined) {
   return new Set([...configured, "agent@radiantz.com", "ray@radiantz.com", "sales@radiantz.com"]).has(email.toLowerCase())
 }
 
-export async function GET() {
+export async function GET(req: Request) {
   const session = await auth()
   if (!isAdmin(session?.user?.email)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  const secret = process.env.CRON_SECRET
-  if (!secret) {
-    return NextResponse.json({ error: "Manual sync is not configured" }, { status: 503 })
+  const url = new URL(req.url)
+  const group = url.searchParams.get("group") || ""
+  const niches = nichesForSyncGroup(group)
+  if (!niches) {
+    return NextResponse.json({ error: "Specify a valid sync group", groups: Object.keys(SYNC_GROUPS) }, { status: 400 })
   }
-
-  const baseUrl = process.env.AUTH_URL || "https://naicsdirect.com"
-  const response = await fetch(`${baseUrl}/api/cron/sync-bids`, {
-    headers: { Authorization: `Bearer ${secret}` },
-    cache: "no-store",
-  })
-  const body = await response.json().catch(() => ({ error: "Bid sync returned an unreadable response" }))
-  return NextResponse.json(body, { status: response.status })
+  const days = Number(url.searchParams.get("days") || "7")
+  const lookbackDays = Number.isFinite(days) ? Math.min(Math.max(Math.trunc(days), 1), 120) : 7
+  const apiKey = process.env.SAM_API_KEY
+  if (!apiKey) {
+    return NextResponse.json({ error: "SAM_API_KEY not configured" }, { status: 503 })
+  }
+  const result = await syncBidNiches(niches, apiKey, lookbackDays)
+  return NextResponse.json({ group, lookbackDays, ...result }, { status: result.success ? 200 : 502 })
 }

@@ -102,6 +102,7 @@ export async function syncBidNiches(niches: Niche[], apiKey: string, lookbackDay
               placeZip,
               placeCountry,
               active: isOpen,
+              syncedAt: new Date(),
               updatedAt: new Date(),
             },
             create: {
