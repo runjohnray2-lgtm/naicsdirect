@@ -44,6 +44,33 @@ const WORKFLOW = [
  { icon: Bell, title: "Manage Your Bids", desc: "Track your bids, next steps and deadlines.", preview: "Save opportunities, track changes and organize your work." },
 ]
 
+function FeaturePreview({ title }: { title: string }) {
+  const [cost, setCost] = useState(800)
+  const [margin, setMargin] = useState(20)
+  const total = cost + 100 + 200
+  const price = total / (1 - margin / 100)
+  const money = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" })
+  const examples: Record<string, string[][]> = {
+    "Find Government Contracts": [["Opportunity", "Industrial lighting supplies"], ["Agency", "Example federal agency"], ["Status", "Open for bids"], ["Deadline", "In 12 days"]],
+    "See Past Contract Awards": [["Previous award", "Lighting supplies"], ["Award amount", "$12,500"], ["Award year", "2025"]],
+    "Find Suppliers": [["Supplier", "Example Industrial Supply"], ["Location", "Oregon"], ["Quote status", "Requested"], ["Alternative", "Example Electrical Supply"]],
+    "Build Quotes": [["QUOTE DRAFT", "Example Supply Co."], ["Scope", "Industrial lighting supplies"], ["Total quote", "$1,375.00"], ["Delivery", "30 days"], ["Valid for", "30 days"]],
+    "Manage Your Bids": [["Lighting supplies", "Preparing quote"], ["Safety equipment", "Watching"], ["Next action", "Confirm supplier pricing"], ["Deadline", "In 12 days"]],
+  }
+  return <div className="mt-3 rounded-lg border border-slate-700 bg-slate-950 p-4 text-xs text-slate-200">
+    <p className="mb-3 font-semibold uppercase tracking-wide text-indigo-300">Illustrative demo · sample data</p>
+    {title === "Calculate Costs & Profit" ? <div className="space-y-3">
+      <label className="block">Supplier cost ($)<input type="number" min="0" max="10000000" value={cost} onChange={e => setCost(Math.min(10000000, Math.max(0, Number(e.target.value) || 0)))} className="mt-1 w-full rounded border border-slate-600 bg-slate-900 p-2 text-white" /></label>
+      <div className="flex justify-between"><span>Freight</span><span>$100.00</span></div>
+      <div className="flex justify-between"><span>Labor</span><span>$200.00</span></div>
+      <label className="block">Target profit margin: {margin}%<input type="range" min="0" max="80" value={margin} onChange={e => setMargin(Number(e.target.value))} className="mt-2 w-full accent-indigo-400" /></label>
+      <div className="flex justify-between border-t border-slate-700 pt-2"><span>Total cost</span><span>{money(total)}</span></div>
+      <div className="flex justify-between text-emerald-300"><span>Estimated profit</span><span>{money(price-total)}</span></div>
+      <div className="flex justify-between text-base font-bold text-white"><span>Quote price</span><span>{money(price)}</span></div>
+    </div> : <div className="divide-y divide-slate-800">{(examples[title] || []).map(([label,value]) => <div key={label} className="flex flex-wrap justify-between gap-2 py-2"><span className="text-slate-400">{label}</span><span className="font-medium text-white">{value}</span></div>)}</div>}
+  </div>
+}
+
 export default function LandingPage() {
   const [stats, setStats] = useState<PublicStats | null>(null)
   const [statsFailed, setStatsFailed] = useState(false)
@@ -121,7 +148,7 @@ export default function LandingPage() {
                 <CardContent className="p-6">
                   <span className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500/15"><Icon className="h-5 w-5 text-indigo-400" /></span>
                   <h3 className="font-semibold text-white">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-400">{desc}</p><details className="mt-4 text-sm"><summary className="cursor-pointer font-medium text-indigo-300">See how it works</summary><p className="mt-2 leading-6 text-slate-300">{preview}</p></details>
+                  <p className="mt-2 text-sm leading-6 text-slate-400">{desc}</p><details className="mt-4 text-sm"><summary className="cursor-pointer font-medium text-indigo-300">See how it works</summary><p className="mt-2 leading-6 text-slate-300">{preview}</p><FeaturePreview title={title} /></details>
                 </CardContent>
               </Card>
             ))}
