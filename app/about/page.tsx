@@ -72,6 +72,7 @@ export default function AboutPage() {
           <div className="flex flex-wrap gap-3">
             <Link href="/dashboard" className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-6 py-3 rounded-xl">Browse Live Bids</Link>
             <Link href="/blog" className="border border-slate-700 hover:border-slate-500 text-slate-200 font-semibold px-6 py-3 rounded-xl">Read the Guides</Link>
+            <Link href="/contract-financing" className="border border-slate-700 hover:border-slate-500 text-slate-200 font-semibold px-6 py-3 rounded-xl">Free Contract Financing Calculator</Link>
           </div>
         </section>
       </main>
