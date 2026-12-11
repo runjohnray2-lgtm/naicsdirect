@@ -185,7 +185,7 @@ export default function LandingPage() {
                   <div key={`${bid.title}-${index}`} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <p className="truncate font-medium text-white">{bid.title}</p>
-                      <p className="mt-1 text-xs text-slate-500">{bid.agency ?? "Federal Agency"}</p>
+                      <p className="mt-1 text-xs text-slate-400">{bid.agency ?? "Federal Agency"}</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {niche && <Badge className={cn("border text-xs", niche.colorClass, niche.borderClass, niche.bgClass)}>{niche.emoji} {niche.name}</Badge>}
@@ -193,7 +193,7 @@ export default function LandingPage() {
                     </div>
                   </div>
                 )
-              }) : <div className="p-10 text-center text-sm text-slate-500">{statsFailed ? "Live preview is temporarily unavailable." : stats ? "No sample opportunities available right now." : "Loading live opportunities…"}</div>}
+              }) : <div className="p-10 text-center text-sm text-slate-400">{statsFailed ? "Live preview is temporarily unavailable." : stats ? "No sample opportunities available right now." : "Loading live opportunities…"}</div>}
             </div>
             <div className="mt-5 rounded-lg border border-indigo-500/20 bg-indigo-500/5 px-4 py-3 text-center text-sm text-slate-300">
               <span className="font-medium text-white">More matching opportunities are available.</span> Start the 7-day trial to view full bid details, deadlines, and pursuit tools.
@@ -235,7 +235,7 @@ export default function LandingPage() {
       </main>
 
       <footer className="border-t border-slate-800 py-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-sm text-slate-500 sm:flex-row sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-sm text-slate-400 sm:flex-row sm:px-6">
           <div className="flex items-center gap-2"><Zap className="h-4 w-4 text-indigo-400" /><span>NAICS Direct</span></div>
           <div className="flex flex-wrap justify-center gap-4">
             <Link href="/privacy" className="hover:text-white">Privacy</Link>
